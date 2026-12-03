@@ -1,0 +1,79 @@
+{
+  "car_boxes_classified_daytime": 326743,
+  "taxis_detected": 29165,
+  "taxi_share_of_cars": 0.08925975460836193,
+  "taxi_colour_counts": {
+    "pink": 6601,
+    "green-yellow": 6789,
+    "yellow": 12538,
+    "orange": 1663,
+    "green": 1574
+  },
+  "bus_detections": 32015,
+  "mean_bus_per_frame": 0.5295148938985462,
+  "mean_taxi_per_frame_daytime": 0.48548456903152776,
+  "taxi_peak_hour": 12,
+  "bus_peak_hour": 16,
+  "taxi_share_weekday": 0.08705504133110283,
+  "taxi_share_weekend": 0.09581296958202641,
+  "top_taxi_cameras": [
+    {
+      "camera_id": 177,
+      "location_en": "Footbridge in front of Chatuchak Park on Phahon Yothin Road",
+      "mean_taxi": 4.617,
+      "taxi_share": 0.481
+    },
+    {
+      "camera_id": 1195,
+      "location_en": "Near the police box on Mahai Sawan Road (Inbound)",
+      "mean_taxi": 2.261,
+      "taxi_share": 0.159
+    },
+    {
+      "camera_id": 139,
+      "location_en": "Footbridge in front of Horwang School on Phahon Yothin Road",
+      "mean_taxi": 1.911,
+      "taxi_share": 0.221
+    },
+    {
+      "camera_id": 432,
+      "location_en": "Pathum Wan  Intersection",
+      "mean_taxi": 1.338,
+      "taxi_share": 0.102
+    },
+    {
+      "camera_id": 277,
+      "location_en": "Footbridge near Soi Rang Nam on Phayathai Road",
+      "mean_taxi": 1.292,
+      "taxi_share": 0.121
+    }
+  ],
+  "top_bus_cameras": [
+    {
+      "camera_id": 277,
+      "location_en": "Footbridge near Soi Rang Nam on Phayathai Road",
+      "mean_bus": 4.72
+    },
+    {
+      "camera_id": 256,
+      "location_en": "Footbridge near Soi Phetchaburi 27 on Phetchaburi Road",
+      "mean_bus": 1.829
+    },
+    {
+      "camera_id": 414,
+      "location_en": "Below/Under Phra Phuttha Yodfa Bridge (Memorial Bridge)",
+      "mean_bus": 1.718
+    },
+    {
+      "camera_id": 186,
+      "location_en": "Directional sign to Rama 3 Bridge on Ratchadaphisek Road",
+      "mean_bus": 1.684
+    },
+    {
+      "camera_id": 604,
+      "location_en": "Silom-Naradhiwas Intersection",
+      "mean_bus": 1.633
+    }
+  ],
+  "method": "YOLO car box -> HSV taxi-colour gate (>=0.06) -> CLIP zero-shot (>=0.7); daytime frames (brightness >= 70) and boxes >= 400px only"
+}

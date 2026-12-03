@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สรุปความคืบหน้าโปรเจกต์ DSDE — Bangkok CCTV Traffic</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root {
+    --ink: #191919; --ink2: #555; --line: #d9d9d9; --soft: #f4f6f9;
+    --blue: #2370cd; --blue-soft: #e8f1fc; --green: #0a7d2c; --green-soft: #e6f4ea;
+    --amber: #9a6700; --amber-soft: #fff4d6; --red: #b42318; --red-soft: #fde8e7;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Leelawadee UI", "Tahoma", "Noto Sans Thai", sans-serif; color: var(--ink);
+         font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; line-height: 1.25; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--ink); }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin: 0 0 0.8mm; }
+  .sub { color: var(--ink2); font-size: 10pt; margin-bottom: 5mm; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3mm 0 2mm; }
+  .kpi { background: var(--soft); border-radius: 2mm; padding: 2.5mm 3mm; }
+  .kpi b { display: block; font-size: 15pt; line-height: 1.2; }
+  .kpi span { font-size: 8.5pt; color: var(--ink2); }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 1mm 0 3mm; }
+  th, td { text-align: left; vertical-align: top; padding: 1.6mm 2mm; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 700; }
+  td.num { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: 0.3mm 2mm; border-radius: 3mm; white-space: nowrap; }
+  .done { background: var(--green-soft); color: var(--green); }
+  .part { background: var(--amber-soft); color: var(--amber); }
+  .todo { background: var(--red-soft); color: var(--red); }
+  .box { border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 4mm; margin: 2mm 0 3mm; }
+  .box.note { background: var(--soft); border: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  figure { margin: 2mm 0 3mm; }
+  figure img { width: 100%; border: 1px solid var(--line); }
+  figcaption { font-size: 8.5pt; color: var(--ink2); margin-top: 1mm; }
+  .pb { break-before: page; }
+  .avoid { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: var(--soft); padding: 0 1mm; border-radius: 1mm; }
+  .prio { font-weight: 700; white-space: nowrap; }
+  .foot { color: var(--ink2); font-size: 8.5pt; margin-top: 5mm; }
+  svg text { font-family: "Leelawadee UI", "Tahoma", sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>สรุปความคืบหน้าโปรเจกต์ DSDE<br><span style="font-weight:400;font-size:14pt">Bangkok CCTV Traffic — AI Vehicle Detection &amp; Spatial Analysis</span></h1>
+<div class="sub">ข้อมูล ณ 4 ธันวาคม 2026 · ข้อมูลกล้อง 25–31 ส.ค. 2026 · โฟลเดอร์โปรเจกต์ <code>DSDE/</code></div>
+
+<p>โปรเจกต์ใช้ภาพจากกล้อง CCTV ของกรุงเทพฯ 100 ตัว (ภาพทุก ~10 นาที ช่วง 06:00–21:00 รวม 7 วัน)
+นับรถด้วย AI (YOLO11) แล้ววิเคราะห์ว่ารถหนาแน่นที่ไหน เมื่อไร และเชื่อมกับข้อมูลภายนอก 4 แหล่ง
+(สภาพอากาศ คุณภาพอากาศ เรื่องร้องเรียน Traffy Fondue และข้อมูลถนนจาก OpenStreetMap)
+ผลทั้งหมดดูได้ใน Streamlit dashboard และรันได้ทั้ง pipeline ด้วยคำสั่งเดียว</p>
+
+<div class="kpis">
+  <div class="kpi"><b>61,319</b><span>ภาพที่ AI ประมวลผล (ใช้ได้ 60,461)</span></div>
+  <div class="kpi"><b>100</b><span>กล้อง CCTV พร้อมพิกัด</span></div>
+  <div class="kpi"><b>~745k</b><span>กล่องรถที่ตรวจจับได้</span></div>
+  <div class="kpi"><b>4</b><span>แหล่งข้อมูลภายนอก (API)</span></div>
+  <div class="kpi"><b>8</b><span>แท็บใน Streamlit dashboard</span></div>
+</div>
+
+<h2>1. สถานะเทียบกับ Requirement</h2>
+<table>
+  <thead><tr><th style="width:22%">Requirement</th><th style="width:12%">สถานะ</th><th>สิ่งที่มีแล้ว</th><th style="width:28%">ยังขาด / ควรเพิ่ม</th></tr></thead>
+  <tbody>
+    <tr><td><b>Web scraping / API</b><br>≥ 3 แหล่ง (simple) หรือ 1 แหล่ง (interactive)</td>
+        <td><span class="tag done">ครบ</span></td>
+        <td>4 แหล่ง: Open-Meteo Weather, Open-Meteo Air Quality, Traffy Fondue (7,246 เรื่อง), OSM Overpass (ถนน + 5,054 POI) · retry/backoff, เก็บ raw JSON</td>
+        <td>ถ้าต้องการคะแนนเพิ่ม: แหล่ง interactive (Playwright) เช่นข้อมูลฝนวัดจริง</td></tr>
+    <tr><td><b>Component 1</b><br>Data Engineering</td>
+        <td><span class="tag done">ครบขั้นต่ำ</span></td>
+        <td>Cleansing ทุกแหล่ง (ตัดค่าผิดปกติ ลบซ้ำ แปลงเวลา UTC→ไทย ตัดภาพเสีย/ภาพขาว 858 ภาพ) · join เป็น panel กล้อง×ชั่วโมง 10,305 แถว (join ครบ 100%) · <code>run_all.py</code> รัน 6 ขั้นต่อกัน resume ได้</td>
+        <td>Workflow tool จริง (Airflow/Prefect), ฐานข้อมูลแทน CSV, data-quality test อัตโนมัติ</td></tr>
+    <tr><td><b>Component 2</b><br>Data Science</td>
+        <td><span class="tag done">ครบ</span></td>
+        <td>AI detection (YOLO11 + CLIP) · Moran's I, Getis-Ord Gi*, KDE · fixed-effect (ผลของฝน) · lag correlation (มลพิษ) · OLS + Random Forest (ปัจจัยถนน) · กฎตรวจจับการทับทางม้าลาย/คนข้ามถนน</td>
+        <td>วัดความแม่นยำ AI เทียบ ground truth, โมเดลพยากรณ์, clustering โปรไฟล์กล้อง</td></tr>
+    <tr><td><b>Component 3</b><br>BI Dashboard</td>
+        <td><span class="tag done">ครบ</span></td>
+        <td>Streamlit 8 แท็บ ตัวกรองวัน/ชั่วโมง/ตัวชี้วัด, heatmap บนแผนที่ (pydeck), ภาพหลักฐาน · แผนที่ HTML (Folium) 4 ไฟล์</td>
+        <td>Deploy ให้เปิดจากเว็บได้ (ยังรันในเครื่องเท่านั้น)</td></tr>
+    <tr><td><b>Component 4</b><br>Insights</td>
+        <td><span class="tag part">มีผลแล้ว ยังไม่ได้เรียบเรียง</span></td>
+        <td>ผลวิเคราะห์ครบ (สรุปในหัวข้อ 3) อยู่ใน <code>insights.json</code>, <code>summary.json</code> และกราฟ 16 รูป</td>
+        <td>รายงานฉบับสมบูรณ์ + สไลด์นำเสนอ เล่าเป็นเรื่อง พร้อมข้อเสนอแนะเชิงนโยบาย</td></tr>
+  </tbody>
+</table>
+
+<h2>2. สิ่งที่ทำไปแล้ว</h2>
+<h3>Data Engineering</h3>
+<ul>
+  <li><b>ข้อมูล CCTV:</b> อ่านเวลา/กล้องจากชื่อไฟล์ภาษาไทย, ตรวจภาพขาว/ไม่มีสัญญาณ (std ต่ำ), ตัดชั่วโมง 21:00 ที่มีแค่ 1 ภาพ/กล้อง</li>
+  <li><b>Scrapers (<code>scrapers/</code>):</b> session มี User-Agent + retry, เก็บ raw response ใน <code>external/raw/</code> เพื่อรันซ้ำแบบ offline</li>
+  <li><b>Cleansing เฉพาะแหล่ง:</b> ช่วงค่าที่เป็นไปได้ + interpolate ≤ 2 ชม. (อากาศ), Traffy ไม่มีประเภทเรื่องจาก API จึงจัดหมวดจากข้อความด้วย keyword ภาษาไทย, OSM ลบ POI ซ้ำ + เติมจำนวนเลนด้วย median ตามประเภทถนน</li>
+  <li><b>Pipeline:</b> <code>run_all.py</code> = detect → spatial → scrape → external → transit → scene (แต่ละขั้น cache/resume ได้; ขั้น scrape ล่มแล้วไม่หยุดทั้ง pipeline)</li>
+</ul>
+<h3>Data Science / AI</h3>
+<ul>
+  <li><b>นับรถ:</b> YOLO11m บน GPU (RTX 5060, 48 ภาพ/วินาที, 21 นาทีทั้งชุด) แยก car / motorcycle / bus / truck + PCU</li>
+  <li><b>แท็กซี่:</b> กรองสีแท็กซี่ (HSV) แล้วยืนยันด้วย CLIP zero-shot — ตัดรถส่วนตัวสีแดงออกได้ดี</li>
+  <li><b>ทางม้าลาย (กล้อง 363, 18):</b> อ่านสถานะไฟจราจรจากพิกเซลในภาพ + polygon ทางม้าลาย → รถบนทางม้าลายขณะไฟแดง พร้อม Wilson 95% CI</li>
+  <li><b>คนข้ามถนน (กล้อง 599):</b> YOLO11x @1280 + ตัดคนขี่มอเตอร์ไซค์ด้วยกล่อง 2 ล้อและ CLIP → ข้ามบน/นอกทางม้าลาย และ "เฉียดรถ"</li>
+  <li><b>สถิติเชิงพื้นที่:</b> Moran's I (kNN k=6, permutation 999 ครั้ง), Getis-Ord Gi*, weighted KDE ตามช่วงเวลา</li>
+</ul>
+<h3>Quality checks ที่ทำระหว่างทาง</h3>
+<ul>
+  <li>ดูภาพตัวอย่างจริงทุกขั้น — พบและแก้ 3 จุด: (1) คนขี่มอเตอร์ไซค์ถูกนับเป็นคนเดินเท้า (เกิน 2–3 เท่า),
+      (2) ตัวกรอง "กล้องขยับ" ตัดภาพดีทิ้ง ~100 ภาพ/กล้อง, (3) OSM เลือกทางด่วนแทนถนนที่กล้องมอง</li>
+  <li>ตัดการวิเคราะห์คนเดินเท้าที่กล้อง 18/363 ออก เพราะความแม่นยำไม่พอ (ราว 4 ใน 12 ตัวอย่างเป็นคนเดินจริง)</li>
+</ul>
+
+<h2 class="pb">3. Insight สำคัญ</h2>
+<table>
+  <thead><tr><th style="width:4%">#</th><th style="width:30%">ประเด็น</th><th>ผล</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><b>ชั่วโมงเร่งด่วน</b></td><td>เฉลี่ย 6.8 คัน/ภาพ · สูงสุด 17:00 · หนาแน่นสุดของสัปดาห์คือ ศุกร์ 28 ส.ค. 16–17 น. (~10 คัน/ภาพ) · เสาร์–อาทิตย์ต่ำกว่าวันธรรมดา (6.0 / 5.5 เทียบ 6.7–7.6)</td></tr>
+    <tr><td>2</td><td><b>จุดหนาแน่นสุด</b></td><td>ถ.เทียมร่วมมิตร (17.1), ถ.ราชวิถี (16.2), ถ.พญาไท ซ.รางน้ำ (15.7), ถ.นราธิวาสฯ (13.1), ถ.วรจักร (12.9) คัน/ภาพ</td></tr>
+    <tr><td>3</td><td><b>การกระจุกตัวเชิงพื้นที่</b></td><td>ภาพรวมไม่กระจุก (Moran's I = 0.04, p = 0.31) แต่<b>ช่วงเย็นกระจุกตัวอย่างมีนัยสำคัญ</b> (17–19 น. I = 0.12, p = 0.02; 19–21 น. I = 0.11, p = 0.03) · Hot spot 95%+: เพชรบุรี ซ.27, ราชปรารภ, ประตูน้ำ, ราชวิถี</td></tr>
+    <tr><td>4</td><td><b>รถทับทางม้าลายตอนไฟแดง</b></td><td>สะพานแดง (18): <b>37%</b> ของ snapshot ไฟแดง (CI 32–41%), วันธรรมดา 42% vs เสาร์อาทิตย์ 22%, รถบรรทุกมากสุด · ขัดดุสิต (363): <b>18%</b> (CI 14–24%), สูงสุด 16–17 น. (40%)</td></tr>
+    <tr><td>5</td><td><b>คนข้ามถนน (สุรศักดิ์)</b></td><td>23% ของภาพมีคนบนผิวจราจร · <b>68% ข้ามนอกทางม้าลาย</b> · ราวครึ่งหนึ่งอยู่ใกล้รถ ≤ 25 px ("เฉียด") · มากสุด 19–20 น.</td></tr>
+    <tr><td>6</td><td><b>รถสาธารณะ</b></td><td>แท็กซี่ = 8.9% ของรถยนต์กลางวัน (เขียวเหลือง &gt; เหลือง &gt; ชมพู) · จุดจอดรอผู้โดยสารหน้าสวนจตุจักร (48% ของรถยนต์ในภาพ) · รถเมล์มากสุดที่พญาไท ซ.รางน้ำ</td></tr>
+    <tr><td>7</td><td><b>ฝน</b></td><td>ไม่พบผลต่อจำนวนรถ (−0.3%, p = 0.32) · ฝนหนักมอเตอร์ไซค์ลด 21% แต่มีตัวอย่างแค่ 21 กล้อง-ชั่วโมง</td></tr>
+    <tr><td>8</td><td><b>มลพิษ</b></td><td>NO₂ สัมพันธ์กับรถแบบหน่วงเวลา ~3 ชม. (ρ = −0.26 ณ เวลาเดียวกัน → +0.38 เมื่อหน่วง 3 ชม.) · NO₂ พุ่งสูงตอน 19:00</td></tr>
+    <tr><td>9</td><td><b>ปัจจัยถนน (OSM)</b></td><td>อธิบายความหนาแน่นระหว่างกล้องไม่ได้ (OLS R² = 0.19, RF CV R² ≈ 0) → จำนวนรถในภาพขึ้นกับมุม/ซูมกล้องเป็นหลัก ควรเทียบ<b>ภายในกล้องเดียวกัน</b>ตามเวลา</td></tr>
+  </tbody>
+</table>
+
+<div class="two avoid">
+  <figure><img src="../output/figures/day_hour_heatmap.png" alt="Date by hour heatmap of mean vehicles per frame"><figcaption>ค่าเฉลี่ยรถ/ภาพ ทั้งเมือง แยกวัน × ชั่วโมง</figcaption></figure>
+  <figure><img src="../output/figures/scene_blocking_by_hour.png" alt="Crosswalk blocking rate by hour for cameras 363 and 18"><figcaption>สัดส่วน snapshot ไฟแดงที่มีรถทับทางม้าลาย รายชั่วโมง</figcaption></figure>
+</div>
+
+<div class="box note avoid">
+  <b>ข้อจำกัดที่ต้องเขียนในรายงาน</b>
+  <ul style="margin-top:1mm">
+    <li>ค่าที่วัดคือ "จำนวนรถในภาพ ณ เวลานั้น" (density) ไม่ใช่ปริมาณรถผ่าน (flow) เพราะภาพห่างกัน 10 นาที</li>
+    <li>หลัง ~19:00 ภาพมืด/ไฟจ้า → AI ตรวจจับได้น้อยลง และอ่านสีไฟจราจรไม่ได้ในหลายภาพ</li>
+    <li>ฝน (ERA5, 9 กริด) และมลพิษ (CAMS) เป็นค่าจากแบบจำลองความละเอียดหยาบ ไม่ใช่ค่าวัดที่จุดกล้อง</li>
+    <li>ภาพนิ่งแยก "จอดทับทางม้าลาย" กับ "ฝ่าไฟแดง" ไม่ได้ (ผิดกฎทั้งคู่) · ยังไม่มีการวัดความแม่นยำเทียบป้ายกำกับจริง</li>
+  </ul>
+</div>
+
+<h2 class="pb">4. สิ่งที่ยังเหลือ</h2>
+<table>
+  <thead><tr><th style="width:13%">ลำดับ</th><th style="width:30%">งาน</th><th>รายละเอียด / เหตุผล</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag todo">ต้องทำ</span></td><td><b>รายงาน + สไลด์นำเสนอ (Component 4)</b></td>
+        <td>เรียบเรียง insight ในหัวข้อ 3 เป็นเรื่องเดียว: ปัญหา → ข้อมูล → วิธี → ผล → ข้อเสนอแนะ (เช่น จุดที่ควรติดกล้องตรวจจับการทับทางม้าลาย, ช่วงเวลาที่ควรมีเจ้าหน้าที่)</td></tr>
+    <tr><td><span class="tag todo">ต้องทำ</span></td><td><b>วัดความแม่นยำของ AI</b></td>
+        <td>ติดป้ายกำกับเองราว 150–200 ภาพ (จำนวนรถ, แท็กซี่, การทับทางม้าลาย, คนเดิน) แล้วคำนวณ precision / recall / MAE — ตอนนี้มีแค่การตรวจด้วยตา</td></tr>
+    <tr><td><span class="tag todo">ต้องทำ</span></td><td><b>ทดสอบรันบนเครื่องอื่น</b></td>
+        <td>ติดตั้งจาก <code>requirements.txt</code> + README ใหม่ทั้งหมด, ตรวจว่า path และการดาวน์โหลดโมเดลทำงาน (ข้อมูลภาพ 1.6 GB ไม่ควรขึ้น git)</td></tr>
+    <tr><td><span class="tag todo">ต้องทำ</span></td><td><b>แบ่งงาน/สมาชิกกลุ่ม</b></td>
+        <td>ระบุบทบาทของสมาชิก (สูงสุด 6 คน) ต่อแต่ละ component ในรายงาน</td></tr>
+    <tr><td><span class="tag part">คะแนนเพิ่ม</span></td><td><b>Workflow manager</b></td>
+        <td>ห่อ 6 ขั้นของ <code>run_all.py</code> เป็น DAG ใน Airflow หรือ Prefect + ตั้งเวลาดึง API อัตโนมัติ</td></tr>
+    <tr><td><span class="tag part">คะแนนเพิ่ม</span></td><td><b>ฐานข้อมูล + data-quality test</b></td>
+        <td>เก็บ panel/ผลตรวจจับใน DuckDB หรือ PostgreSQL แทน CSV; เพิ่ม schema/range test (pandera) ในทุกขั้น</td></tr>
+    <tr><td><span class="tag part">คะแนนเพิ่ม</span></td><td><b>โมเดลพยากรณ์</b></td>
+        <td>พยากรณ์ความหนาแน่นชั่วโมงถัดไปต่อกล้อง (LightGBM/Prophet) ด้วยเวลา + อากาศ + lag; จัดกลุ่มกล้องตามโปรไฟล์รายวัน (k-means)</td></tr>
+    <tr><td><span class="tag part">คะแนนเพิ่ม</span></td><td><b>Deploy dashboard</b></td>
+        <td>Streamlit Community Cloud โดยใช้เฉพาะไฟล์ผลลัพธ์ที่คำนวณแล้ว (ไม่ต้องอัปโหลดภาพทั้งหมด)</td></tr>
+    <tr><td><span class="tag part">คะแนนเพิ่ม</span></td><td><b>ปรับปรุงความแม่นยำ</b></td>
+        <td>ตรวจจับฝนจากภาพกล้องเอง (แทน ERA5), ปรับโมเดลสำหรับกลางคืน, fine-tune YOLO ให้แยกคนขี่/คนเดิน และแท็กซี่สีน้ำเงิน</td></tr>
+  </tbody>
+</table>
+
+<h2 class="pb">5. Tech Stack</h2>
+<figure class="avoid" style="margin-top:3mm">
+<svg viewBox="0 0 760 640" width="100%" role="img" aria-label="Tech stack diagram: data sources flow through ingestion, AI, analysis and into the dashboard, with file storage alongside">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <style>
+    .lbl { font-size: 12px; font-weight: 700; fill: #191919; }
+    .lbl2 { font-size: 9.5px; fill: #666; }
+    .t { font-size: 11px; font-weight: 700; fill: #191919; }
+    .s { font-size: 9.5px; fill: #444; }
+    .b { stroke-width: 1; rx: 6; }
+  </style>
+
+  <!-- layer labels -->
+  <text class="lbl" x="0" y="48">แหล่งข้อมูล</text>
+  <text class="lbl" x="0" y="160">Ingestion &amp;</text><text class="lbl" x="0" y="175">Data Eng.</text>
+  <text class="lbl" x="0" y="288">AI / Computer</text><text class="lbl" x="0" y="303">Vision</text>
+  <text class="lbl2" x="0" y="318">GPU RTX 5060</text>
+  <text class="lbl" x="0" y="420">Analysis /</text><text class="lbl" x="0" y="435">Data Science</text>
+  <text class="lbl" x="0" y="548">BI &amp; Insight</text>
+
+  <!-- row 1: sources -->
+  <rect class="b" x="100" y="15" width="225" height="70" fill="#eef2f7" stroke="#9aa9bd"/>
+  <text class="t" x="112" y="36">CCTV กรุงเทพฯ</text>
+  <text class="s" x="112" y="53">61,319 ภาพ JPG · 100 กล้อง</text>
+  <text class="s" x="112" y="68">cctv_info.csv (พิกัด lat/lon)</text>
+
+  <rect class="b" x="335" y="15" width="265" height="70" fill="#eef2f7" stroke="#9aa9bd"/>
+  <text class="t" x="347" y="36">Web APIs (4 แหล่ง)</text>
+  <text class="s" x="347" y="53">Open-Meteo Weather · Open-Meteo Air</text>
+  <text class="s" x="347" y="68">Traffy Fondue · OSM Overpass</text>
+
+  <!-- row 2: ingestion / DE -->
+  <rect class="b" x="100" y="130" width="160" height="78" fill="#e8f1fc" stroke="#6aabf1"/>
+  <text class="t" x="111" y="150">scrapers/</text>
+  <text class="s" x="111" y="167">requests + retry/backoff</text>
+  <text class="s" x="111" y="181">raw JSON cache</text>
+  <text class="s" x="111" y="195">urllib3 Retry</text>
+
+  <rect class="b" x="270" y="130" width="175" height="78" fill="#e8f1fc" stroke="#6aabf1"/>
+  <text class="t" x="281" y="150">Cleansing &amp; Join</text>
+  <text class="s" x="281" y="167">pandas · NumPy</text>
+  <text class="s" x="281" y="181">dedupe · range check · UTC→ICT</text>
+  <text class="s" x="281" y="195">panel กล้อง × ชั่วโมง</text>
+
+  <rect class="b" x="455" y="130" width="145" height="78" fill="#e8f1fc" stroke="#6aabf1"/>
+  <text class="t" x="466" y="150">run_all.py</text>
+  <text class="s" x="466" y="167">orchestrator 6 ขั้น</text>
+  <text class="s" x="466" y="181">cache / resume</text>
+  <text class="s" x="466" y="195">config.py</text>
+
+  <!-- row 3: AI / CV -->
+  <rect class="b" x="100" y="255" width="120" height="82" fill="#fff4e5" stroke="#f0a24a"/>
+  <text class="t" x="110" y="275">YOLO11m</text>
+  <text class="s" x="110" y="292">นับรถทุกภาพ</text>
+  <text class="s" x="110" y="306">car/moto/bus/truck</text>
+  <text class="s" x="110" y="320">Ultralytics</text>
+
+  <rect class="b" x="227" y="255" width="120" height="82" fill="#fff4e5" stroke="#f0a24a"/>
+  <text class="t" x="237" y="275">YOLO11x @1280</text>
+  <text class="s" x="237" y="292">คน + รถ</text>
+  <text class="s" x="237" y="306">ทางม้าลาย 3 กล้อง</text>
+
+  <rect class="b" x="354" y="255" width="120" height="82" fill="#fff4e5" stroke="#f0a24a"/>
+  <text class="t" x="364" y="275">CLIP ViT-B/32</text>
+  <text class="s" x="364" y="292">ยืนยันแท็กซี่</text>
+  <text class="s" x="364" y="306">คัดคนขี่ออก</text>
+  <text class="s" x="364" y="320">HF Transformers</text>
+
+  <rect class="b" x="481" y="255" width="119" height="82" fill="#fff4e5" stroke="#f0a24a"/>
+  <text class="t" x="491" y="275">OpenCV</text>
+  <text class="s" x="491" y="292">สีไฟจราจร (HSV)</text>
+  <text class="s" x="491" y="306">สีแท็กซี่ · ภาพเสีย</text>
+  <text class="s" x="491" y="320">PyTorch + CUDA 12.8</text>
+
+  <!-- row 4: analysis -->
+  <rect class="b" x="100" y="385" width="160" height="82" fill="#e6f4ea" stroke="#5fb47a"/>
+  <text class="t" x="111" y="405">Spatial statistics</text>
+  <text class="s" x="111" y="422">Moran's I · Getis-Ord Gi*</text>
+  <text class="s" x="111" y="436">weighted KDE</text>
+  <text class="s" x="111" y="450">NumPy · SciPy</text>
+
+  <rect class="b" x="270" y="385" width="175" height="82" fill="#e6f4ea" stroke="#5fb47a"/>
+  <text class="t" x="281" y="405">Modeling</text>
+  <text class="s" x="281" y="422">OLS · Random Forest</text>
+  <text class="s" x="281" y="436">fixed effect · lag correlation</text>
+  <text class="s" x="281" y="450">scikit-learn · SciPy</text>
+
+  <rect class="b" x="455" y="385" width="145" height="82" fill="#e6f4ea" stroke="#5fb47a"/>
+  <text class="t" x="466" y="405">Scene rules</text>
+  <text class="s" x="466" y="422">ทับทางม้าลายตอนไฟแดง</text>
+  <text class="s" x="466" y="436">คนข้าม / เฉียดรถ</text>
+  <text class="s" x="466" y="450">Wilson 95% CI</text>
+
+  <!-- row 5: BI -->
+  <rect class="b" x="100" y="515" width="200" height="82" fill="#f1ecfb" stroke="#9887ef"/>
+  <text class="t" x="111" y="535">Streamlit dashboard</text>
+  <text class="s" x="111" y="552">8 แท็บ · ตัวกรองวัน/ชั่วโมง</text>
+  <text class="s" x="111" y="566">pydeck (heatmap) · Plotly</text>
+  <text class="s" x="111" y="580">ภาพหลักฐาน AI</text>
+
+  <rect class="b" x="310" y="515" width="140" height="82" fill="#f1ecfb" stroke="#9887ef"/>
+  <text class="t" x="321" y="535">Static outputs</text>
+  <text class="s" x="321" y="552">Folium HTML maps</text>
+  <text class="s" x="321" y="566">Matplotlib 16 กราฟ</text>
+
+  <rect class="b" x="460" y="515" width="140" height="82" fill="#f1ecfb" stroke="#9887ef"/>
+  <text class="t" x="471" y="535">Insights</text>
+  <text class="s" x="471" y="552">insights.json</text>
+  <text class="s" x="471" y="566">รายงาน / สไลด์</text>
+  <text class="s" x="471" y="580">(ยังต้องทำ)</text>
+
+  <!-- storage column -->
+  <rect class="b" x="630" y="130" width="130" height="467" fill="#f4f4f4" stroke="#aaa" stroke-dasharray="4 3"/>
+  <text class="t" x="642" y="152">Storage (ไฟล์)</text>
+  <text class="s" x="642" y="172">external/raw/*.json</text>
+  <text class="s" x="642" y="186">external/*.csv</text>
+  <text class="s" x="642" y="210">detections/</text>
+  <text class="s" x="642" y="224">  image_counts.csv</text>
+  <text class="s" x="642" y="238">  boxes.csv.gz</text>
+  <text class="s" x="642" y="252">  car_types.csv.gz</text>
+  <text class="s" x="642" y="276">output/scene/</text>
+  <text class="s" x="642" y="290">  frames · objects</text>
+  <text class="s" x="642" y="304">  evidence/*.jpg</text>
+  <text class="s" x="642" y="328">output/*.csv · json</text>
+  <text class="s" x="642" y="352">CSV / CSV.gz / JSON</text>
+  <text class="s" x="642" y="366">(แนะนำ: DuckDB)</text>
+
+  <!-- vertical flow arrows -->
+  <g stroke="#555" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+    <line x1="212" y1="86" x2="212" y2="128"/>
+    <line x1="467" y1="86" x2="180" y2="128"/>
+    <line x1="350" y1="209" x2="350" y2="253"/>
+    <line x1="350" y1="338" x2="350" y2="383"/>
+    <line x1="350" y1="468" x2="350" y2="513"/>
+    <line x1="260" y1="169" x2="268" y2="169"/>
+    <!-- to storage -->
+    <line x1="601" y1="169" x2="628" y2="169"/>
+    <line x1="601" y1="296" x2="628" y2="296"/>
+    <line x1="601" y1="426" x2="628" y2="426"/>
+  </g>
+  <g stroke="#555" stroke-width="1.4" fill="none" marker-end="url(#ar)">
+    <line x1="628" y1="556" x2="602" y2="556"/>
+  </g>
+  <text class="lbl2" x="100" y="630">ภาษา: Python 3.13 ทั้งหมด · โฟลว์บนลงล่างตามลำดับขั้นใน run_all.py · ลูกศรขวา = เขียนผลลงไฟล์, ลูกศรซ้ายล่าง = dashboard อ่านไฟล์ผลลัพธ์</text>
+</svg>
+</figure>
+
+<table class="avoid">
+  <thead><tr><th style="width:24%">ชั้น</th><th>เครื่องมือ / ไลบรารี</th></tr></thead>
+  <tbody>
+    <tr><td>ภาษา &amp; สภาพแวดล้อม</td><td>Python 3.13 · Windows 11 · GPU NVIDIA RTX 5060 (8 GB) · CUDA 12.8</td></tr>
+    <tr><td>Data collection</td><td>requests + urllib3 Retry · REST APIs: Open-Meteo (archive, air-quality), Traffy Fondue public API, OSM Overpass</td></tr>
+    <tr><td>Data engineering</td><td>pandas · NumPy · CSV/CSV.gz/JSON · <code>run_all.py</code> + <code>config.py</code></td></tr>
+    <tr><td>AI / Computer vision</td><td>PyTorch 2.11 · Ultralytics YOLO11m / YOLO11x · Hugging Face Transformers (CLIP ViT-B/32) · OpenCV</td></tr>
+    <tr><td>Analysis</td><td>SciPy (stats, KDE) · scikit-learn (Random Forest, CV, permutation importance) · Moran's I / Gi* เขียนเองด้วย NumPy</td></tr>
+    <tr><td>Visualization &amp; BI</td><td>Streamlit · pydeck (deck.gl) · Plotly · Folium (Leaflet) · Matplotlib</td></tr>
+  </tbody>
+</table>
+
+<div class="avoid">
+<h2>ภาคผนวก: วิธีรัน</h2>
+<table>
+  <tbody>
+    <tr><td style="width:42%"><code>python run_all.py</code></td><td>ทั้ง pipeline (detect ~21 นาที, ขั้นอื่นรวมไม่กี่นาที)</td></tr>
+    <tr><td><code>python run_all.py --steps spatial external</code></td><td>รันเฉพาะบางขั้น</td></tr>
+    <tr><td><code>python -m scrapers --only weather traffy</code></td><td>ดึงข้อมูลภายนอกเฉพาะแหล่ง (<code>--refresh</code> = ดึงใหม่)</td></tr>
+    <tr><td><code>python -m streamlit run app.py</code></td><td>เปิด dashboard ที่ http://localhost:8501</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="foot">เอกสารนี้สร้างจากไฟล์ผลลัพธ์ในโฟลเดอร์ <code>output/</code> และ <code>external/</code> ณ วันที่ 4 ธ.ค. 2026 · รายละเอียดวิธีการอยู่ใน README.md</div>
+
+</body>
+</html>

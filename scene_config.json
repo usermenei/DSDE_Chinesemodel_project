@@ -1,0 +1,32 @@
+{
+  "_comment": "Pixel coordinates on the native 352x288 frame. crosswalks/road are polygons [[x,y],...]. signal.type: 'vehicle' = vehicle signal facing the camera (hue rule); 'pedestrian' = pedestrian signal (top lamp = red man, bottom lamp = green man). 'controls' = crosswalk whose blocking is judged against this signal.",
+  "599": {
+    "name": "Surasak Intersection",
+    "tasks": ["pedestrians"],
+    "road": [[0, 140], [98, 118], [170, 112], [205, 58], [252, 28], [285, 28], [282, 190], [300, 206], [352, 214], [352, 288], [0, 288]],
+    "crosswalks": {
+      "north": [[100, 122], [165, 120], [282, 135], [282, 168], [200, 152], [98, 140]],
+      "west": [[12, 158], [70, 135], [85, 143], [28, 172]],
+      "east": [[298, 215], [352, 205], [352, 265], [308, 252]]
+    }
+  },
+  "363": {
+    "name": "Khatdusit Intersection",
+    "tasks": ["blocking"],
+    "road": [[0, 190], [60, 180], [105, 165], [120, 150], [150, 100], [180, 60], [352, 60], [352, 288], [0, 288]],
+    "crosswalks": {
+      "near": [[115, 170], [180, 160], [325, 288], [165, 288]],
+      "far": [[195, 123], [300, 98], [352, 92], [352, 112], [228, 135]]
+    },
+    "signal": {"type": "pedestrian", "controls": "near", "top": [81, 69, 97, 84], "bottom": [81, 85, 97, 98]}
+  },
+  "18": {
+    "name": "Saphan Daeng Intersection",
+    "tasks": ["blocking"],
+    "road": [[0, 225], [100, 175], [140, 100], [165, 60], [175, 60], [260, 120], [352, 130], [352, 288], [0, 288]],
+    "crosswalks": {
+      "main": [[55, 186], [345, 146], [352, 147], [352, 176], [60, 208]]
+    },
+    "signal": {"type": "vehicle", "controls": "main", "roi": [36, 40, 62, 88]}
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "599": {
+    "name": "Surasak Intersection",
+    "frames_total": 613,
+    "frames_used": 604,
+    "frames_view_moved": 3,
+    "pedestrians": {
+      "ped_on_road_detections": 187,
+      "on_crosswalk": 59,
+      "jaywalking": 128,
+      "share_jaywalking": 0.6844919786096256,
+      "near_conflicts": 89,
+      "share_in_conflict": 0.47593582887700536,
+      "frames_with_ped_on_road": 138,
+      "share_frames_with_ped_on_road": 0.22847682119205298,
+      "frames_with_conflict": 73,
+      "mean_vehicles_when_ped_on_road": 17.41304347826087,
+      "ped_on_road_by_hour": {
+        "6": 0.171,
+        "7": 0.25,
+        "8": 0.25,
+        "9": 0.214,
+        "10": 0.214,
+        "11": 0.31,
+        "12": 0.262,
+        "13": 0.405,
+        "14": 0.286,
+        "15": 0.357,
+        "16": 0.31,
+        "17": 0.238,
+        "18": 0.381,
+        "19": 0.488,
+        "20": 0.475
+      },
+      "conflict_by_hour": {
+        "6": 1,
+        "7": 4,
+        "8": 6,
+        "9": 4,
+        "10": 6,
+        "11": 7,
+        "12": 5,
+        "13": 10,
+        "14": 5,
+        "15": 6,
+        "16": 5,
+        "17": 6,
+        "18": 8,
+        "19": 13,
+        "20": 3
+      }
+    }
+  },
+  "363": {
+    "name": "Khatdusit Intersection",
+    "frames_total": 606,
+    "frames_used": 600,
+    "frames_view_moved": 3,
+    "blocking": {
+      "signal_type": "pedestrian",
+      "controlled_crosswalk": "near",
+      "frames_vehicle_red": 228,
+      "frames_vehicle_green": 351,
+      "frames_signal_unknown": 21,
+      "violation_frames": 42,
+      "violation_rate_red": 0.18421052631578946,
+      "violation_rate_ci95": [
+        0.13926883766494602,
+        0.23961743641183741
+      ],
+      "mean_vehicles_on_crosswalk_red": 0.2149122807017544,
+      "mean_vehicles_on_crosswalk_green": 0.5726495726495726,
+      "violating_vehicle_types": {
+        "car": 23,
+        "motorcycle": 22,
+        "truck": 3,
+        "bus": 1
+      },
+      "violation_rate_by_hour": {
+        "6": 0.0,
+        "7": 0.308,
+        "8": 0.294,
+        "9": 0.0,
+        "10": 0.167,
+        "11": 0.111,
+        "12": 0.267,
+        "13": 0.0,
+        "14": 0.077,
+        "15": 0.304,
+        "16": 0.4,
+        "17": 0.4,
+        "18": 0.059,
+        "19": 0.083,
+        "20": 0.111
+      },
+      "violation_rate_weekday": 0.20754716981132076,
+      "violation_rate_weekend": 0.13043478260869565
+    }
+  },
+  "18": {
+    "name": "Saphan Daeng Intersection",
+    "frames_total": 611,
+    "frames_used": 605,
+    "frames_view_moved": 0,
+    "blocking": {
+      "signal_type": "vehicle",
+      "controlled_crosswalk": "main",
+      "frames_vehicle_red": 386,
+      "frames_vehicle_green": 65,
+      "frames_signal_unknown": 154,
+      "violation_frames": 141,
+      "violation_rate_red": 0.36528497409326427,
+      "violation_rate_ci95": [
+        0.31879522887416983,
+        0.41442975275939636
+      ],
+      "mean_vehicles_on_crosswalk_red": 0.5518134715025906,
+      "mean_vehicles_on_crosswalk_green": 0.5846153846153846,
+      "violating_vehicle_types": {
+        "truck": 90,
+        "motorcycle": 70,
+        "car": 44,
+        "bus": 9
+      },
+      "violation_rate_by_hour": {
+        "6": 0.348,
+        "7": 0.478,
+        "8": 0.296,
+        "9": 0.387,
+        "10": 0.438,
+        "11": 0.273,
+        "12": 0.382,
+        "13": 0.323,
+        "14": 0.379,
+        "15": 0.419,
+        "16": 0.424,
+        "17": 0.467,
+        "18": 0.222,
+        "19": 0.0,
+        "20": 0.0
+      },
+      "violation_rate_weekday": 0.420863309352518,
+      "violation_rate_weekend": 0.2222222222222222
+    }
+  }
+}

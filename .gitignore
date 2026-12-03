@@ -1,0 +1,21 @@
+# Raw CCTV dataset (1.7 GB) - share separately, place at cctv_images/cctv_images/<camera_id>/*.jpg
+cctv_images/
+cctv_images.zip
+
+# Model weights (auto-downloaded by ultralytics / transformers on first run)
+*.pt
+*.pth
+*.onnx
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+.env
+
+# Logs
+output/*_log.txt
+*.log

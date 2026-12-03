@@ -1,0 +1,16 @@
+# GPU (RTX 50xx needs CUDA 12.8 wheels):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch>=2.7
+torchvision
+ultralytics>=8.3
+opencv-python
+numpy
+pandas
+scipy
+matplotlib
+plotly>=5.24
+folium
+tqdm
+streamlit
+pydeck
+transformers

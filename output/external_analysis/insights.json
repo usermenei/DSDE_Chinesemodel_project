@@ -1,0 +1,117 @@
+{
+  "panel_quality": {
+    "rows": 10305,
+    "cameras": 100,
+    "missing_precipitation": 0,
+    "missing_nitrogen_dioxide": 0
+  },
+  "rain": {
+    "share_rain_hours": 0.346045608927705,
+    "total_pct_change_when_raining": -0.2802814526273926,
+    "total_t_pvalue": 0.3188624756494449,
+    "motorcycle_pct_change_when_raining": 0.5883465051855319,
+    "motorcycle_t_pvalue": 0.5734296972471813,
+    "spearman_precip_vs_resid": 0.00032918199941758586,
+    "spearman_p": 0.9733457379534913,
+    "detection_conf_change_when_raining": -0.00029200420548545407,
+    "method": "residual vs mean of same camera x hour-of-day x weekday/weekend"
+  },
+  "air": {
+    "no2": {
+      "spearman": -0.26030546419708045,
+      "p": 0.007322585993768503,
+      "by_lag_hours": {
+        "0": -0.26030546419708045,
+        "1": -0.04549782753090849,
+        "2": 0.20595979758841196,
+        "3": 0.3794900212341397
+      }
+    },
+    "pm25": {
+      "spearman": -0.11260137000185547,
+      "p": 0.25276868217746995,
+      "by_lag_hours": {
+        "0": -0.11260137000185547,
+        "1": 0.04309730901890135,
+        "2": 0.18617983729103393,
+        "3": 0.22555209060850503
+      }
+    },
+    "co": {
+      "spearman": -0.31489818292191324,
+      "p": 0.0010687463430183919,
+      "by_lag_hours": {
+        "0": -0.31489818292191324,
+        "1": -0.09599940253795627,
+        "2": 0.12921223370274978,
+        "3": 0.2976073010831767
+      }
+    },
+    "no2_deviation_spearman": 0.1659755339000622
+  },
+  "traffy": {
+    "complaints_total": 7246,
+    "complaints_near_cameras": 1127,
+    "category_counts": {
+      "traffic": 1840,
+      "road": 1452,
+      "flood": 410,
+      "sidewalk": 1111,
+      "lighting": 879,
+      "pollution": 914,
+      "cleanliness": 928,
+      "safety": 1120,
+      "other": 1696
+    },
+    "spearman_mean_traffic_vs_traffy_total": {
+      "rho": 0.12749324192079137,
+      "p": 0.20620531363792188
+    },
+    "spearman_mean_traffic_vs_traffy_traffic": {
+      "rho": 0.09649915259183568,
+      "p": 0.33953193570260565
+    },
+    "spearman_mean_traffic_vs_traffy_road": {
+      "rho": 0.1814392845858437,
+      "p": 0.07082345362952441
+    },
+    "spearman_mean_traffic_vs_traffy_flood": {
+      "rho": 0.05712413712152042,
+      "p": 0.572399795052844
+    },
+    "spearman_mean_traffic_vs_traffy_sidewalk": {
+      "rho": 0.0020838296751582593,
+      "p": 0.9835836247810826
+    },
+    "hotspot_vs_rest_traffic_complaints": {
+      "hot_median": 2.0,
+      "rest_median": 1.0,
+      "hot_mean": 4.285714285714286,
+      "rest_mean": 3.193548387096774,
+      "cold_mean": 1.5,
+      "mannwhitney_p": 0.08504713263001207
+    },
+    "daily_rain_vs_flood_spearman": 0.396412483586046
+  },
+  "osm": {
+    "ols_r2": 0.1919298488356086,
+    "ols_n": 100,
+    "significant_ols": {},
+    "rf_cv_r2_mean": -0.03600016752904998,
+    "rf_cv_r2_std": 0.2520346716924291,
+    "rf_top_features": {
+      "dist_rail_station_m": 0.251,
+      "n_traffic_signal_500m": 0.218,
+      "n_office_500m": 0.124,
+      "n_school_500m": 0.099,
+      "n_bus_stop_500m": 0.084
+    },
+    "mean_traffic_by_road_class": {
+      "secondary": 7.14,
+      "tertiary": 6.82,
+      "primary": 6.66,
+      "unclassified": 5.78,
+      "trunk": 4.39
+    }
+  }
+}

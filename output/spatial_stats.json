@@ -1,0 +1,55 @@
+{
+  "weights": "kNN k=6 (haversine)",
+  "n_cameras": 100,
+  "mean_nn_distance_km": 0.551996778635054,
+  "morans_I": {
+    "mean_total": {
+      "I": 0.038761300891939486,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.311,
+      "z_sim": 0.976280457243793
+    },
+    "mean_pcu": {
+      "I": 0.050734440125196636,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.234,
+      "z_sim": 1.171752259959913
+    },
+    "Morning peak (07-09)": {
+      "I": -0.0451777042271687,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.461,
+      "z_sim": -0.716107676770358
+    },
+    "Midday (11-14)": {
+      "I": 0.02071348570810589,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.536,
+      "z_sim": 0.6087024793182332
+    },
+    "Evening peak (17-19)": {
+      "I": 0.1193108699902315,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.022,
+      "z_sim": 2.456949287663926
+    },
+    "Night (19-21)": {
+      "I": 0.10511596364696875,
+      "expected_I": -0.010101010101010102,
+      "p_value": 0.032,
+      "z_sim": 2.1309466421434196
+    }
+  },
+  "gi_star_counts": {
+    "Not significant": 83,
+    "Cold spot 90%": 6,
+    "Cold spot 95%": 4,
+    "Hot spot 90%": 3,
+    "Hot spot 95%": 2,
+    "Hot spot 99%": 2
+  },
+  "period": "2026-08-25 06:00:00 -> 2026-08-31 20:56:24 (Asia/Bangkok (timestamps in filenames are local time))",
+  "images_used": 60461,
+  "city_mean_vehicles_per_frame": 6.815467822232513,
+  "city_peak_hour": 17
+}
