@@ -1,0 +1,18 @@
+﻿metric,value
+actual_files,61319
+metadata_images,61319
+actual_cameras,100
+actual_named_locations,88
+first_filename_timestamp,2026-08-25 06:00:00
+last_filename_timestamp,2026-08-31 21:01:19
+calendar_days_observed,7
+file_size_GiB,1.4701896887272596
+consecutive_unique_time_pairs,61219
+gap_min_minutes,7.116666666666666
+gap_median_minutes,10.0
+gap_p95_minutes,10.15
+gap_max_minutes,715.0
+same_day_median_minutes,10.0
+cross_date_intervals,600
+long_gap_flags,671
+timezone,Unspecified; timestamps parsed from filenames
