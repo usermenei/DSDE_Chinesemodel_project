@@ -15,7 +15,8 @@ import pydeck as pdk
 import streamlit as st
 
 import config as C
-from detect_vehicles import COLORS as BOX_COLORS, imread_unicode
+from image_utils import COLORS as BOX_COLORS, imread_unicode
+from road_network_dashboard import main as render_road_network
 from spatial_analysis import (BLUE_RAMP, CLASS_COLORS, CLASSES, classify_gi, getis_ord_gi_star,
                               haversine_matrix, knn_weights, morans_i)
 
@@ -148,6 +149,7 @@ st.sidebar.caption(f"{len(f):,} ภาพ จาก {f.camera_id.nunique()} ก�
                    "ค่า = จำนวนรถที่เห็นในเฟรม ณ เวลานั้น (ความหนาแน่น ไม่ใช่ flow)")
 
 cam = camera_stats(f, metric)
+road_vehicle_averages = f.groupby("camera_id")["n_total"].mean()
 
 # =========================================================================== header + KPIs
 st.title("Bangkok CCTV Traffic — AI Vehicle Detection & Spatial Analysis")
@@ -164,9 +166,9 @@ k4.metric("กล้องที่หนาแน่นสุด", f"#{busiest.
 mix = f[[f"n_{c}" for c in CLASSES]].sum()
 k5.metric("สัดส่วนมอเตอร์ไซค์", f"{mix['n_motorcycle'] / mix.sum():.0%}")
 
-tab_map, tab_time, tab_hot, tab_cam, tab_pt, tab_scene, tab_ext, tab_data = st.tabs(
+tab_map, tab_time, tab_hot, tab_cam, tab_pt, tab_scene, tab_ext, tab_osm, tab_data = st.tabs(
     ["🗺️ Heatmap แผนที่", "⏱️ รูปแบบตามเวลา", "🔥 Hotspot (Gi*)", "📷 ดูรายกล้อง + AI detection",
-     "🚕 รถสาธารณะ", "🚸 ทางม้าลาย & คนข้าม", "🌧️ ข้อมูลภายนอก", "📄 ข้อมูล"])
+     "🚕 รถสาธารณะ", "🚸 ทางม้าลาย & คนข้าม", "🌧️ ข้อมูลภายนอก", "🛣️ Road Network & POI", "📄 ข้อมูล"])
 
 # =========================================================================== map tab
 with tab_map:
@@ -702,11 +704,19 @@ with tab_scene:
             pick = pick.sort_values("timestamp")
             ts = st.select_slider(f"เลือกภาพ ({len(pick)} ภาพ)", pick.timestamp.tolist(),
                                   format_func=lambda t: t.strftime("%a %d %b %H:%M"))
-            from scene_analysis import draw_evidence
+            from scene_evidence import draw_evidence
             fr_ = pick[pick.timestamp == ts].iloc[0]
             o = sob[(sob.camera_id == sc) & (sob.timestamp == ts)]
             light = f" | ไฟรถ: {fr_.veh_light}" if "veh_light" in fr_ and pd.notna(fr_.veh_light) else ""
             img = draw_evidence(fr_, o, scfg[sc], f"cam {sc} {ts:%a %d %b %H:%M}{light}")
-            st.image(img, channels="BGR", width="stretch",
-                     caption="แดง = ทางม้าลายที่ตรวจ · ฟ้า = ขอบเขตถนน · กรอบแดง = รถบนทางม้าลาย · เขียว = คนบนทางม้าลาย · "
-                             "ส้ม = คนนอกทางม้าลาย · ม่วง = เฉียดรถ · เขียวสี่เหลี่ยม = ตำแหน่งไฟที่อ่าน")
+            if img is not None:
+                st.image(img, channels="BGR", width="stretch",
+                         caption="แดง = ทางม้าลายที่ตรวจ · ฟ้า = ขอบเขตถนน · กรอบแดง = รถบนทางม้าลาย · เขียว = คนบนทางม้าลาย · "
+                                 "ส้ม = คนนอกทางม้าลาย · ม่วง = เฉียดรถ · เขียวสี่เหลี่ยม = ตำแหน่งไฟที่อ่าน")
+            else:
+                st.info("ไม่พบไฟล์ภาพต้นฉบับของหลักฐานนี้ในเครื่อง")
+
+
+# Road/POI view uses the same selected frames as the other dashboard tabs.
+with tab_osm:
+    render_road_network(vehicle_averages=road_vehicle_averages, embedded=True)

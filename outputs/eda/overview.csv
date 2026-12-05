@@ -1,0 +1,11 @@
+﻿metric,value
+total_images_reported,61319.0
+total_cameras,100.0
+unique_named_locations,88.0
+cameras_missing_location,0.0
+locations_with_multiple_cameras,12.0
+unique_valid_coordinate_pairs,100.0
+mean_images_per_camera,613.19
+median_images_per_camera,613.0
+min_images_per_camera,604.0
+max_images_per_camera,631.0

@@ -7,6 +7,7 @@ opencv-python
 numpy
 pandas
 scipy
+scikit-learn
 matplotlib
 plotly>=5.24
 folium

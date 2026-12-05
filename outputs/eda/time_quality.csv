@@ -1,0 +1,10 @@
+﻿check,value
+actual_image_files,61319
+other_files_skipped,0
+unparsed_camera_id,0
+invalid_or_missing_timestamp,0
+files_with_unknown_camera,0
+filename_folder_id_mismatches,0
+zero_byte_files,0
+rows_sharing_camera_and_timestamp,0
+cameras_with_count_mismatch,0

@@ -41,7 +41,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.stats import gaussian_kde
 
 import config as C
-from detect_vehicles import imread_unicode, imwrite_unicode
+from image_utils import imread_unicode, imwrite_unicode
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 

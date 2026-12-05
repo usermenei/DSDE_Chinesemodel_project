@@ -1,0 +1,10 @@
+﻿column,dtype,missing_rows,missing_pct,unique_values
+camera_id,int64,0,0.0,100
+location,string,0,0.0,88
+location_detail,string,0,0.0,88
+location_en,string,1,1.0,81
+location_detail_en,string,2,2.0,85
+latitude,float64,0,0.0,97
+longitude,float64,0,0.0,99
+ip_address,string,0,0.0,100
+image_count,int64,0,0.0,14
