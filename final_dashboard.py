@@ -109,7 +109,6 @@ def table(df, name, context, height=None):
 def describe(title, question, reading):
     st.header(title)
     st.write(question)
-    st.caption("วิธีอ่าน · " + reading)
 
 
 def group_name(value, names):
@@ -168,7 +167,7 @@ def traffic_playback(m, camera_layer, heat_layer, frames):
           '<button type="button" aria-label="เล่นอนิเมชันรายชั่วโมง" style="background:transparent;border:0;color:white;font-size:16px;cursor:pointer;min-width:76px;padding:4px">▶ เล่น</button>' +
           '<strong aria-live="off" style="font-variant-numeric:tabular-nums"></strong>' +
           '<span style="color:#cbd5e1">/ ' + frames[frames.length-1].label + '</span>' +
-          '<small style="margin-left:auto;color:#cbd5e1">↻ วนซ้ำ · 1 ชั่วโมง / 0.5 วินาที</small></div>';
+          '<span aria-label="วนซ้ำ" style="margin-left:auto;color:#cbd5e1">↻</span></div>';
         L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
         this.button = box.querySelector('button'); this.label = box.querySelector('strong'); this.slider = box.querySelector('input');
         this.button.onclick = () => {
@@ -318,10 +317,10 @@ def draw_map(cameras, panel, model, metric, vmax, options, context, tickets=None
         legend = "<br>".join(f'<span style="color:{group_color(g)}">●</span> {g} · {(coords.group == g).sum()} กล้อง'
                              for g in sorted(coords.group.unique()))
     else:
-        legend = f"สีอ่อน → เข้ม: 0 → {vmax:.2f}<br>{html.escape(options['metric_label'])}<br>เกินเพดานใช้สีเข้มสุด"
+        legend = f"{html.escape(options['metric_label'])}<br>0 → {vmax:.2f}"
         legend += '<div style="height:9px;margin:4px 0;background:linear-gradient(to right,#eff6ff,#134caf)"></div>'
     if env != "ไม่แสดง":
-        legend += f"<br>{env}: อ่อน → เข้ม 0 → {scale:.2f} " + ("มม./ชม." if env == "ฝน" else "µg/m³")
+        legend += f"<br>{env}: 0 → {scale:.2f} " + ("มม./ชม." if env == "ฝน" else "µg/m³")
     if options["show_poi"]:
         legend += "<br><b>สี่เหลี่ยม · POI</b><br>" + "<br>".join(
             f'<span style="color:{COLORS[list(POI_NAMES).index(c)]}">■</span> {POI_NAMES[c]}' for c in options["poi_categories"])
@@ -338,9 +337,6 @@ def draw_map(cameras, panel, model, metric, vmax, options, context, tickets=None
         st.iframe(m.get_root().render(), height=650, alt="แผนที่กล้อง CCTV และบริบทที่เลือก")
     else:
         components.html(m.get_root().render(), height=650)
-    st.caption(f"แสดงจุด {len(points)}/{len(coords)} กล้อง · " +
-               ("สีแสดงผลต่างรายกล้อง; Top N เลือกผลต่างขนาดมากที่สุด · " if diverging else "Heatmap และการวิเคราะห์ใช้ทุกกล้องในตัวกรอง · ") +
-               "ชั้นฝน/PM2.5 เป็นจุดกริดโมเดล ไม่ใช่ค่าตรวจวัดที่กล้อง · © OpenStreetMap contributors")
 
 
 def overview(panel, cams, data, model, metric, expected, vmax, options, context, tickets):
@@ -362,7 +358,6 @@ def overview(panel, cams, data, model, metric, expected, vmax, options, context,
         mix = (panel[VEHICLES].multiply(panel.frames, axis=0)).sum()
         chart(px.pie(names=[CLASS_NAMES[c] for c in VEHICLES], values=mix, hole=.55,
                      color=[CLASS_NAMES[c] for c in VEHICLES], color_discrete_map=CLASS_COLORS, title="สัดส่วนการตรวจพบรถ"))
-    st.caption("รถคันเดิมอาจปรากฏหลายเฟรม ตัวเลขนี้ไม่ใช่จำนวนรถไม่ซ้ำคันหรืออัตราการไหล")
     with st.expander("ตารางรายกล้องและความครอบคลุม"):
         table(cams.drop(columns=[c for c in ("ip_address",) if c in cams]), "overview", context)
     with st.expander("แหล่งข้อมูล วิธีเชื่อม และข้อจำกัด", expanded=False):
@@ -384,9 +379,6 @@ def overview(panel, cams, data, model, metric, expected, vmax, options, context,
 def clustering(panel, cams, all_cams, model, metric, vmax, options, context, tickets):
     describe("Clustering · กลุ่มตามสถานที่รอบกล้อง", "กล้องใดอยู่ใกล้สำนักงาน โรงเรียน หรือสถานที่แบบเดียวกัน?",
              "สีแยกกลุ่มตาม POI 7 ประเภท ชื่อกลุ่มบอกสถานที่ที่เด่นเมื่อเทียบกับกล้องทั้งหมด")
-    st.info("ใช้เฉพาะสถานีรถไฟ/รถไฟฟ้า โรงเรียน/วิทยาลัย มหาวิทยาลัย โรงพยาบาล ตลาด ห้าง และสำนักงาน "
-            "ภายในรัศมีที่เลือก ไม่ใช้ป้ายรถเมล์ ไฟจราจร หรือข้อมูลรถในการแบ่งกลุ่ม")
-    st.caption(model["edge"])
     diag = model["poi_diag"]
     actual = model["poi_k"]
     counters = st.columns(3)
@@ -394,13 +386,11 @@ def clustering(panel, cams, all_cams, model, metric, vmax, options, context, tic
     counters[1].metric("กลุ่มที่มีข้อมูลตามตัวกรอง", cams.loc[cams.group.ne("ไม่เข้ากลุ่ม"), "group"].nunique())
     counters[2].metric("กล้องในรายงาน", len(cams))
     draw_map(cams, panel, model, metric, vmax, dict(options, emphasize_cameras=True), context, tickets, group_mode=True)
-    st.caption("วงกลมใหญ่ขอบขาว–เข้ม = กล้อง แยกสีตามกลุ่ม · สี่เหลี่ยมเล็ก = POI แยกสีตามประเภท "
-               "ชี้สี่เหลี่ยมเพื่อดูชื่อสถานที่ และเปิด/ปิดแต่ละประเภทได้จากรายการเลเยอร์บนแผนที่")
     a, b = st.columns(2)
     with a:
         chart(px.line(diag, x="K", y="inertia", markers=True, title=f"Elbow · ใช้จริง K={actual}")) if not diag.empty else st.info("ไม่มีฟีเจอร์ให้จัดกลุ่ม")
     with b:
-        chart(px.line(diag, x="K", y="silhouette", markers=True, title="Silhouette · สูงหมายถึงกลุ่มแยกชัดขึ้น")) if not diag.empty else None
+        chart(px.line(diag, x="K", y="silhouette", markers=True, title="Silhouette")) if not diag.empty else None
     if not model["counts"].empty:
         features = model["counts"].copy()
         features["group"] = all_cams.set_index("camera_id").group.reindex(features.index)
@@ -419,8 +409,6 @@ def clustering(panel, cams, all_cams, model, metric, vmax, options, context, tic
             st.caption("ตารางเป็นจำนวน POI เฉลี่ยจริงต่อกล้อง; กราฟด้านบนใช้ค่ามาตรฐาน จึงตอบคนละมุม")
     st.caption("ชื่อ ‘ใกล้…’ หมายถึงมี POI ประเภทนั้นหนาแน่นกว่าภาพรวมในรัศมีที่เลือก "
                "ไม่ใช่การรับรองระยะใกล้ที่สุด กลุ่มผสมอาจมีชื่อสองประเภท และชื่ออาจซ้ำกันเมื่อเพิ่ม K")
-    st.caption("ชื่อเลือกจากค่าเฉลี่ยมาตรฐานที่สูงกว่า 0.25; เพิ่มประเภทที่สองเมื่อเด่นอย่างน้อยครึ่งหนึ่งของประเภทแรก "
-               "หากไม่มีประเภทเด่น ใช้ชื่อพื้นที่ผสม/สถานที่โดยรวมเบาบาง · StandardScaler → K-means · seed=42, n_init=20")
 
 
 def enriched_profile(panel, cams, model, metric, tickets):
@@ -494,8 +482,7 @@ def air_comparison(panel, metric, options, context, cams=None, model=None, vmax=
     if cams is not None and model is not None:
         draw_map(cams, panel, model, metric, vmax or float(cams[metric].max()) or 1,
                  dict(options, environment=pollutant, emphasize_cameras=True), context, group_mode=True)
-        st.caption("วงกลมใหญ่โปร่งเป็นกริดโมเดลมลพิษ ส่วนจุดขอบเข้มเป็นกล้อง สีของกล้องบอกกลุ่มสถานที่ "
-                   "ข้อมูลกริดเดียวกันไม่ใช่การวัดแยกรายกล้อง")
+        st.caption("มลพิษเป็นค่าจากกริดโมเดล ไม่ใช่การตรวจวัดรายกล้อง")
     gh = grid_hour(panel, value, "air")
     if gh.empty:
         st.info("ไม่มีข้อมูลกริดคุณภาพอากาศในช่วงนี้")
@@ -556,7 +543,6 @@ def findings(panel, cams, model, metric, vmax, options, context, tickets, thresh
     describe("Findings & Camera Detail · จากข้อค้นพบสู่หลักฐาน", "ข้อค้นพบใดเด่น และควรเปิดดูกล้องไหนต่อ?",
              "ทุกข้อสร้างจากตัวเลขในตัวกรองปัจจุบัน เลือกข้อค้นพบเพื่อเปิดตารางรองรับ")
     draw_map(cams, panel, model, metric, vmax, dict(options, show_heat=True, emphasize_cameras=True), context, tickets, group_mode=True)
-    st.caption("แผนที่รวมกล้องและระดับรถที่ใช้สรุปข้อค้นพบ เลือกกลุ่มหรือกล้องด้านซ้ายเพื่อเจาะพื้นที่ แล้วดูหลักฐานด้านล่าง")
     evidence = {}
     profile = group_profile(panel, metric)
     leader = profile.loc[profile[metric].idxmax()]
@@ -614,7 +600,6 @@ def findings(panel, cams, model, metric, vmax, options, context, tickets, thresh
 def main():
     st.set_page_config(page_title="Final · Bangkok CCTV", page_icon="🧭", layout="wide")
     st.title("Final · เข้าใจพื้นที่และพฤติกรรมรถ")
-    st.caption("ภาพรวม → จัดกลุ่ม → เปรียบเทียบ → เชื่อมบริบท → เปิดหลักฐาน | ข้อมูลช่วงศึกษา ไม่ใช่ข้อมูลสด")
     revision = revisions()
     try:
         data = cached_data(str(ROOT), revision)
@@ -655,7 +640,6 @@ def main():
             radius = st.slider("รัศมี POI (เมตร)", 500, 2000, 500, 100, key="final_radius")
             k_p = st.selectbox("K ของ POI", ["อัตโนมัติ (Elbow)"] + list(range(2, 11)), key="final_kp")
             st.caption("ใช้ POI 7 ประเภท ไม่รวมป้ายรถเมล์และไฟจราจร")
-            st.caption("เปลี่ยนค่าแล้วจัดกลุ่มใหม่ เลขและสีอาจเปลี่ยน; K จริงจำกัดด้วยจำนวนรูปแบบฟีเจอร์")
     try:
         model = cached_models(str(ROOT), revision, radius, None if isinstance(k_p, str) else k_p)
     except (OSError, ValueError, KeyError) as exc:

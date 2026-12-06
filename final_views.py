@@ -19,8 +19,6 @@ def periods_control(key):
     if bounds[0] >= bounds[1]:
         st.warning("ช่วงเช้าต้องสิ้นสุดก่อนช่วงเที่ยง กรุณาแยกค่าตัวเลื่อนทั้งสองออกจากกัน")
         return None
-    st.caption(f"เช้า 06–{bounds[0]:02d} น. · เที่ยง {bounds[0]+1:02d}–{bounds[1]:02d} น. · เย็น {bounds[1]+1:02d}–20 น. "
-               "ข้อมูลที่ใช้ยังอยู่ภายในช่วงชั่วโมงรายงานที่เลือกด้านซ้าย")
     return bounds
 
 
@@ -37,7 +35,7 @@ def effect_plot(summary, x, title, ui, value="difference"):
 
 
 def traffic_map(panel, cams, model, metric, options, context, tickets, bounds, ui):
-    st.subheader("Heatmap บนแผนที่ · น้ำเงินอ่อน → น้ำเงินเข้ม")
+    st.subheader("Heatmap การจราจร")
     mode = st.radio("รูปแบบเวลาบนแผนที่", ["รายชั่วโมง · เล่นวน", "เช้า / เที่ยง / เย็น"], horizontal=True, key="final_traffic_map_mode")
     opts = dict(options, show_heat=True, heat_gradient={0.0: "#dbeafe", .25: "#93c5fd", .5: "#3b82f6", .75: "#1d4ed8", 1.0: "#172554"})
     base_cams = cams.drop(columns=[c for c in ["frames", "camera_hours", "coverage_pct", "peak_hour", "n_total", "pcu", *VEHICLES, *[v + "_share" for v in VEHICLES]] if c in cams])
@@ -68,9 +66,6 @@ def traffic_map(panel, cams, model, metric, options, context, tickets, bounds, u
             return
         # Keep all selected cameras eligible for the static POI/road overlays and map bounds.
         ui.draw_map(cams, panel, model, metric, scale, dict(opts, hourly_frames=frames), context, tickets, group_mode=True)
-        st.caption("กด ▶ เล่น บนแผนที่เพื่อไล่ครั้งละ 1 ชั่วโมง ทุก 0.5 วินาทีและวนกลับเมื่อจบ กดหยุดหรือเลื่อนชั่วโมงเองได้ "
-                   "รวมวันที่ที่เลือกเป็นค่าเฉลี่ยถ่วงเฟรมของแต่ละกล้องในชั่วโมงนั้น; ชั่วโมงที่ไม่มีข้อมูลแสดงว่าง ไม่แทนด้วยศูนย์ "
-                   "เพดานสีน้ำเงินคงที่ทุกเฟรม จุดกล้องและค่าที่ชี้ดูเปลี่ยนตามชั่วโมง")
         return
     selected = st.radio("ช่วงเวลาบนแผนที่", PERIOD_NAMES, horizontal=True, key="final_traffic_map_period")
     p = assign_periods(panel, bounds)
@@ -85,7 +80,6 @@ def traffic_map(panel, cams, model, metric, options, context, tickets, bounds, u
     stats = ui.camera_table(p, base_cams, expected)
     scale = weighted_summary(assign_periods(panel, bounds), ["camera_id", "period"])[metric].max()
     ui.draw_map(stats, p, model, metric, float(scale) or 1, opts, context, tickets, group_mode=True)
-    st.caption("เพดานสี Heatmap คงที่ระหว่างเช้า–เที่ยง–เย็นในตัวกรองเดียวกัน จุดวงกลมยังใช้สีของ Cluster")
 
 
 def comparison_map(panel, cams, model, values, left, right, labels, metric, options, context, key, ui):
@@ -107,8 +101,6 @@ def comparison_map(panel, cams, model, values, left, right, labels, metric, opti
                 metric_label=label + " · " + options["metric_label"],
                 detail_fields=[(left, labels[left] + " (ต่อเฟรม)"), (right, labels[right] + " (ต่อเฟรม)"), ("pairs", "จำนวนคู่ชั่วโมง")])
     ui.draw_map(points, panel, model, column, scale or 1, opts, context)
-    st.caption("ผลต่างใช้สเกลสมมาตร: น้ำเงิน = ลด แดง = เพิ่ม; สลับดูสองสภาวะใช้เพดานสีเดียวกัน "
-               "ชี้จุดดูค่าคู่เทียบและกลุ่ม เป็นการสำรวจรายกล้อง ไม่ใช่หลักฐานเชิงสาเหตุ")
 
 
 def traffic_page(panel, cams, model, metric, options, context, tickets, expected, ui):
@@ -157,8 +149,6 @@ def report_page(data, cams, dates, day_type, camera_ids, context, ui):
     tickets = report_selection(all_tickets, dates, day_type, report_hours, categories,
                                camera_ids if scope != "ทั้งพื้นที่ศึกษา" else None)
     ctx = dict(context, report_scope=scope, report_hours=report_hours, report_categories=categories or ("all" if show_all else "none"), grid_m=cell_size)
-    st.caption("ใช้วันที่/ประเภทวันจากด้านซ้าย แต่ใช้ชั่วโมงแจ้งปัญหาด้านบนแทนชั่วโมง CCTV; "
-               "โหมดทั้งพื้นที่ไม่ถูกตัดด้วยกลุ่มหรือระยะจากกล้อง ประเภทปัญหาเดิมจำแนกจากคำในรายละเอียด ไม่ใช่ประเภทที่เจ้าหน้าที่ตรวจรับรอง")
     if tickets.empty:
         st.info("ไม่พบรายงานตามตัวกรองนี้")
         return
@@ -181,7 +171,7 @@ def report_page(data, cams, dates, day_type, camera_ids, context, ui):
         heat_points["complaints"] /= float(grid.complaints.max()) or 1
         HeatMap(heat_points.values.tolist(), radius=25, blur=18, min_opacity=.15).add_to(heat)
         heat.add_to(m)
-        cells = folium.FeatureGroup(name=f"จุดกลางกริด {cell_size} ม. · เปิดดูจำนวนเคส", show=False)
+        cells = folium.FeatureGroup(name=f"จุดกลางกริด {cell_size} ม.", show=False)
         for r in grid.itertuples():
             folium.CircleMarker([r.latitude, r.longitude], radius=min(12, 3 + np.sqrt(r.complaints)),
                                 color="#b45309", fill=True, fill_opacity=.45,
@@ -193,7 +183,7 @@ def report_page(data, cams, dates, day_type, camera_ids, context, ui):
             for col, name in REPORT_CATEGORIES.items():
                 if col in valid:
                     valid.loc[boolean(valid[col]), "category_labels"] += name + ", "
-            cases = folium.FeatureGroup(name="จุดรายงานแต่ละเคส · ชี้เพื่อดูรายละเอียด", show=True)
+            cases = folium.FeatureGroup(name="จุดรายงานแต่ละเคส", show=True)
             for r in valid.itertuples():
                 text = html.escape(f"{r.ticket_id} · {r.timestamp} · {r.category_labels.rstrip(', ')}")
                 folium.CircleMarker([r.latitude, r.longitude], radius=3, color="#9a3412", fill=True,
@@ -205,7 +195,7 @@ def report_page(data, cams, dates, day_type, camera_ids, context, ui):
                                 fill_opacity=.9, fill_color=ui.group_color(r.group),
                                 tooltip=html.escape(f"{r.camera_id} · {r.group} · {r.location}")).add_to(cameras)
         cameras.add_to(m)
-        legend = '<div style="position:fixed;bottom:20px;left:12px;z-index:9999;background:white;color:#222;padding:10px;border-radius:6px">รายงานน้อย → มาก<br><div style="height:10px;background:linear-gradient(to right,blue,cyan,lime,yellow,red)"></div>วงกลมเล็ก = กลางกริด · ชี้ดูจำนวนเคส</div>'
+        legend = '<div style="position:fixed;bottom:20px;left:12px;z-index:9999;background:white;color:#222;padding:10px;border-radius:6px">จำนวนรายงาน<br><div style="height:10px;background:linear-gradient(to right,blue,cyan,lime,yellow,red)"></div>วงกลม = กลางกริด</div>'
         m.get_root().html.add_child(folium.Element(legend))
         folium.LayerControl(collapsed=False).add_to(m)
         if hasattr(st, "iframe"):
@@ -223,7 +213,6 @@ def report_page(data, cams, dates, day_type, camera_ids, context, ui):
 def rain_page(panel, cams, model, metric, options, context, threshold, ui):
     ui.describe("Rain & Traffic · ฝนตกกับไม่ตก", "แต่ละกลุ่มพบรถต่างกันอย่างไรเมื่อฝนตก และรถประเภทใดต่างมาก?",
                 "เทียบช่วงเปียกกับช่วงแห้งของกล้อง ชั่วโมง และประเภทวันเดียวกัน แล้วเฉลี่ยแต่ละกล้องเท่ากัน")
-    st.caption(f"เกณฑ์ฝนตก ≥{threshold:g} มม./ชม. ปรับได้ที่ ‘การเทียบฝน’ ด้านซ้าย; ไม่พบฝนไม่เท่ากับข้อมูลฝนหาย")
     summary, pairs = rain_group_summary(panel, metric, threshold)
     if summary.empty:
         comparison_map(panel, cams, model, pd.DataFrame(), "dry", "wet", {}, metric, options, context, "final_rain_map_mode", ui)
@@ -250,9 +239,6 @@ def rain_page(panel, cams, model, metric, options, context, threshold, ui):
         unit = st.radio("หน่วยผลต่างฝน", ["ต่อเฟรม", "เปอร์เซ็นต์"], horizontal=True, key="final_rain_effect_unit")
         effect_plot(valid, "group", "ผลต่างฝน − แห้ง · เฉพาะกลุ่มที่มี ≥20 คู่ชั่วโมง และ ≥5 กล้อง", ui,
                     "percent_difference" if unit == "เปอร์เซ็นต์" else "difference")
-    insufficient = summary.loc[~summary.enough, "group"].tolist()
-    if insufficient:
-        st.warning("ตัวอย่างยังไม่พอสำหรับสรุปผลต่าง: " + ", ".join(insufficient) + " · ตารางยังแสดงค่าเชิงพรรณนาได้")
     differences = []
     for vehicle in VEHICLES:
         s, _ = rain_group_summary(panel, vehicle, threshold)
@@ -272,10 +258,7 @@ def rain_page(panel, cams, model, metric, options, context, threshold, ui):
 
 
 def weekend_page(panel, cams, model, metric, options, context, ui):
-    ui.describe("Weekday & Weekend · วันธรรมดากับเสาร์–อาทิตย์", "กลุ่มสำนักงาน โรงเรียน หรือห้างมีรูปแบบรถต่างกันระหว่างวันสองประเภทหรือไม่?",
-                "จับคู่กล้องและชั่วโมงเดียวกัน เฉลี่ยต่อเฟรมก่อน ไม่เปรียบเทียบยอดรวมของจำนวนวันที่ไม่เท่ากัน")
-    st.caption("วันหยุดในหน้านี้หมายถึงเสาร์–อาทิตย์ ไม่รวมปฏิทินวันหยุดนักขัตฤกษ์ "
-               "หน้านี้ใช้ทั้งสองประเภทวันโดยไม่ใช้ตัวกรอง ‘ประเภทวัน’ ด้านซ้าย")
+    st.header("Weekday & Weekend · วันธรรมดากับเสาร์–อาทิตย์")
     summary, matched = weekend_comparison(panel, metric)
     weekdays = panel.loc[~panel.is_weekend, "date"].nunique()
     weekends = panel.loc[panel.is_weekend, "date"].nunique()
